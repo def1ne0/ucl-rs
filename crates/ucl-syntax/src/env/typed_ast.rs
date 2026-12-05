@@ -250,7 +250,7 @@ mod tests {
     }
 
     #[test]
-    fn kind_roundtrip() {
+    fn kind_round_trip() {
         for &k in EnvSyntax::ALL {
             assert_eq!(EnvSyntax::from_u16(k as u16), k);
         }
