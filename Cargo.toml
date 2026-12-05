@@ -1,0 +1,26 @@
+[package]
+name = "unified_config_linter"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+resolver = "2"
+members = ["crates/ucl-cli", "crates/ucl-rules", "crates/ucl-syntax"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93.0"
+
+[workspace.dependencies]
+logos = "0.16.0"
+rowan = "0.17.0"
+clap = { version = "4.6.10", features = ["derive"] }
+miette = { version = "7.6.0", features = ["fancy-no-backtrace"]}
+rayon = "1.12.0"
+walkdir = "2.5.1"
+
+[profile.release]
+lto = "thin"
+strip = true
+

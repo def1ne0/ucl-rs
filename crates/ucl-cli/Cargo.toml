@@ -1,0 +1,17 @@
+[package]
+name = "ucl-cli"
+description = "ucl — Unified Config Linter CLI"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "ucl"
+path = "src/main.rs"
+
+[dependencies]
+ucl-syntax = { path = "../ucl-syntax" }
+ucl-rules = { path = "../ucl-rules" }
+clap = { workspace = true }
+miette = { workspace = true }
+rayon = { workspace = true }
+walkdir = { workspace = true }

@@ -1,0 +1,10 @@
+[package]
+name = "ucl-rules"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+
+[dependencies]
+ucl-syntax = { path = "../ucl-syntax" }
+rowan = { workspace = true }

@@ -1,0 +1,9 @@
+[package]
+name = "ucl-syntax"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+logos = { workspace = true }
+rowan = { workspace = true }
