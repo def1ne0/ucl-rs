@@ -42,6 +42,7 @@ pub(crate) enum Command {
 
 pub(crate) fn list_rules() -> ExitCode {
     println!("{:<8} {:<7} {:<8} {}", "ID", "LANG", "SEVERITY", "DESCRIPTION");
+
     for rule in all_rules() {
         let lang = match rule.lang() {
             Lang::Env => "env",
@@ -54,5 +55,8 @@ pub(crate) fn list_rules() -> ExitCode {
         };
         println!("{:<8} {:<7} {:<8} {}", rule.id(), lang, sev, rule.desc());
     }
+
     ExitCode::SUCCESS
 }
+
+

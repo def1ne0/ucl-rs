@@ -1,0 +1,163 @@
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+use miette::{NamedSource, Report};
+use ucl_rules::{apply_fixes, count_by_severity, lint_source, select_rules, Diag, Lang, Rule};
+use crate::file_discovery::discover;
+use rayon::prelude::*;
+use crate::diagnostic_rendering::DiagView;
+
+/// Per file lint result
+pub struct FileLint {
+    path: PathBuf,
+    lang: Lang,
+    src: String,
+    diags: Vec<Diag>,
+    fixed: usize,
+    read_error: Option<String>,
+}
+
+pub fn run_lint(
+    paths: &[PathBuf],
+    fix: bool,
+    only: Option<&[String]>,
+    skip: &[String]) -> ExitCode
+{
+    let rules = match select_rules(only, skip) {
+        Ok(rules) => rules,
+        Err(err) => {
+            eprintln!("ucl: {err} (see `ucl rules` for the list of ids)");
+            return ExitCode::from(2);
+        }
+    };
+
+    let files = match discover(paths) {
+        Ok(files) => files,
+        Err(errs) => {
+            for e in &errs {
+                eprintln!("ucl: {e}");
+            }
+
+            return ExitCode::from(2);
+        }
+    };
+
+    if files.is_empty() {
+        eprintln!("ucl: no `.env` or `Dockerfile` found");
+        return ExitCode::SUCCESS;
+    }
+
+    let mut lints = files
+        .par_iter()
+        .map(|(path, lang)| lint_one(path, *lang, &rules))
+        .collect::<Vec<_>>();
+
+    lints.sort_by(|a, b| a.path.cmp(&b.path));
+
+    if fix {
+        let rules_ref = &rules;
+
+        lints
+            .par_iter_mut()
+            .for_each(|file| {
+                if file.read_error.is_some() {
+                    return;
+                }
+
+                let (new_src, stats) = apply_fixes(&file.src, &file.diags);
+
+                if stats.fixes_applied > 0 {
+                    match fs::write(&file.path, &new_src) {
+                        Err(err) => {
+                            file.read_error = Some(format!("cannot write: {err}"));
+                        },
+                        Ok(()) => {
+                            file.fixed = stats.fixes_applied;
+                            file.src = new_src;
+                            file.diags = lint_source(file.lang, &file.src, rules_ref);
+                        }
+                    }
+                }
+            });
+    }
+
+    for file in &lints {
+        if let Some(err) = &file.read_error {
+            eprintln!("ucl: {}: {err}", file.path.display());
+            continue;
+        }
+
+        let named = NamedSource::new(file.path.display().to_string(), file.src.clone());
+
+        for diag in &file.diags {
+            let report = Report::new(DiagView { diag: diag.clone()})
+                .with_source_code(named.clone());
+            eprintln!("{report:?}");
+        }
+
+        if file.fixed > 0 {
+            eprintln!("ucl: auto-fixed {} issue(s) in {}", file.fixed, file.path.display());
+        }
+    }
+
+    let diags = lints
+        .iter()
+        .flat_map(|f| f.diags.iter())
+        .collect::<Vec<_>>();
+
+    let read_errs = lints.iter().filter(|f| f.read_error.is_some()).count();
+    let (errs, warns, advices) = count_by_severity(&diags);
+    let fixable = diags.iter().filter(|d| d.is_fixable()).count();
+    let fixed_total = lints.iter().map(|f| f.fixed).sum::<usize>();
+    let checked = lints.len();
+
+    if read_errs > 0 {
+        return ExitCode::from(2);
+    }
+
+    if diags.is_empty() {
+        if fixed_total > 0 {
+            eprintln!("ucl: auto-fixed {fixed_total} issue(s); no problems remain in {checked} file(s)");
+        } else {
+            eprintln!("ucl: no problems found in {checked} file(s)");
+        }
+
+        return ExitCode::SUCCESS;
+    }
+
+    eprintln!(
+        "ucl: found {} problem(s) in {} file(s): {} error(s), {} warning(s), {} advice",
+        diags.len(),
+        lints.iter().filter(|f| !f.diags.is_empty()).count(),
+        errs,
+        warns,
+        advices,
+    );
+
+    if fixable > 0 && !fix {
+        eprintln!("ucl: {fixable} of them can be fixed automatically — run with --fix");
+    }
+
+    ExitCode::from(1)
+}
+
+pub(crate) fn lint_one(path: &Path, lang: Lang, rules: &[Box<dyn Rule>]) -> FileLint {
+    let mut file = FileLint {
+        path: path.to_path_buf(),
+        lang,
+        src: String::new(),
+        diags: Vec::new(),
+        fixed: 0,
+        read_error: None,
+    };
+
+    match fs::read_to_string(path) {
+        Ok(src) => {
+            file.diags = lint_source(lang, &src, rules);
+            file.src = src;
+        },
+        Err(err) => file.read_error = Some(format!("cannot read: {err}")),
+    }
+
+    file
+}

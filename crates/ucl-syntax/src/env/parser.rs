@@ -61,6 +61,7 @@ impl EnvParser<'_, '_> {
         self.builder.finish_node();
     }
 
+    // TODO: prove that `self.pos` is a valid index
     fn eat(&mut self) {
         // UNSAFE
         let tok = unsafe { self.toks.get_unchecked(self.pos) };

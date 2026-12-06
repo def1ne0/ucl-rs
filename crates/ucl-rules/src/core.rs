@@ -1,16 +1,22 @@
 use ucl_syntax::{ParseError};
+use crate::env_rules;
+use crate::rule::Rule;
 
+#[derive(Debug, Copy, Clone, Ord, PartialOrd, Eq, PartialEq)]
 pub enum Lang {
     Env,
     Docker,
 }
 
+#[derive(Debug, Copy, Clone, Ord, PartialOrd, Eq, PartialEq)]
 pub enum Severity {
     Error,
     Warning,
     Advice,
 }
 
+
+#[derive(Debug, Clone)]
 pub struct Edit {
     pub range: (usize, usize),
     pub replace: String,
@@ -30,6 +36,7 @@ impl Edit {
     }
 }
 
+#[derive(Debug, Clone)]
 pub struct Fix {
     pub desc: String,
     pub edits: Vec<Edit>,
@@ -42,6 +49,7 @@ impl Fix {
     }
 }
 
+#[derive(Debug, Clone)]
 pub struct Diag {
     pub rule: &'static str,
     pub severity: Severity,
@@ -71,6 +79,69 @@ impl Diag {
     pub fn is_fixable(&self) -> bool {
         self.fix.is_some()
     }
+}
+
+pub fn all_rules() -> Vec<Box<dyn Rule>> {
+    let mut rules = Vec::with_capacity(20);
+    rules.extend(env_rules::all_rules());
+    // TODO: rules.extend(docker_rules::all_rules());
+    rules
+}
+
+// TODO: make enum for errors
+pub fn select_rules(only: Option<&[String]>, skip: &[String]) -> Result<Vec<Box<dyn Rule>>, String> {
+    let all = all_rules();
+    let known: Vec<&'static str> = all.iter().map(|r| r.id()).collect();
+
+    let check_ids = |ids: &[String]| -> Option<String> {
+        let unknown: Vec<&String> = ids
+            .iter()
+            .filter(|id| !known.contains(&id.as_str()))
+            .collect();
+
+        (!unknown.is_empty()).then(|| {
+            format!(
+                "unknown rule id(s): {}",
+                unknown.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", ")
+            )
+        })
+    };
+
+    if let Some(err) = check_ids(skip) {
+        return Err(err);
+    }
+
+    if let Some(only) = only {
+        if let Some(err) = check_ids(only) {
+            return Err(err);
+        }
+    }
+
+    let selected = all
+        .into_iter()
+        .filter(|r| {
+            if let Some(only) = only {
+                only.iter().any(|id| id == r.id())
+            } else {
+                true
+            }
+        })
+        .filter(|r| !skip.iter().any(|id| id == r.id()))
+        .collect::<Vec<_>>();
+
+    if selected.is_empty() {
+        return Err("no rules selected".to_string());
+    }
+
+    Ok(selected)
+}
+
+pub fn count_by_severity(diags: &[&Diag]) -> (usize, usize, usize) {
+    let e = diags.iter().filter(|d| d.severity == Severity::Error).count();
+    let w = diags.iter().filter(|d| d.severity == Severity::Warning).count();
+    let a = diags.iter().filter(|d| d.severity == Severity::Advice).count();
+
+    (e, w, a)
 }
 
 #[cfg(test)]

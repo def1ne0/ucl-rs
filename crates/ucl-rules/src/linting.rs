@@ -3,6 +3,7 @@ use ucl_syntax::EnvFile;
 use crate::core::{Diag, Lang};
 use crate::rule::{LintInput, Rule, Tree};
 
+// TODO: lint dockerfiles
 pub fn lint_source(lang: Lang, src: &str, rules: &[Box<dyn Rule>]) -> Vec<Diag> {
     let mut diags = Vec::new();
 
