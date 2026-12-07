@@ -55,7 +55,7 @@ impl Rule for KeyNaming {
                 let mut d = Diag::new(
                     Self::ID,
                     Self::SEVERITY,
-                    Self::DESC,
+                    format!("key `{key}` is not UPPER_SNAKE_CASE"),
                 );
 
                 d.span = Some(token_span(&key_tok));
@@ -74,7 +74,7 @@ impl Rule for KeyNaming {
 #[cfg(test)]
 mod tests {
     use crate::core::tests::ids;
-    
+
     #[test]
     fn env005_key_naming() {
         assert_eq!(ids("my-key=1\n"), ["ENV005"]);

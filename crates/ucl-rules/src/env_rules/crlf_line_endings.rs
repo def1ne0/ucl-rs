@@ -47,7 +47,7 @@ impl Rule for CrlfLineEndings {
         let mut d = Diag::new(
             Self::ID,
             Self::SEVERITY,
-            Self::DESC,
+            format!("CRLF line endings ({} lines)", positions.len()),
         );
         d.span = Some((positions[0], positions[0] + 2));
         d.label = Some("first CRLD".into());
@@ -65,7 +65,7 @@ impl Rule for CrlfLineEndings {
 #[cfg(test)]
 mod tests {
     use crate::core::tests::{ids, fixed};
-    
+
     #[test]
     fn env007_crlf() {
         assert_eq!(ids("A=1\r\nB=2\r\n"), ["ENV007"]);

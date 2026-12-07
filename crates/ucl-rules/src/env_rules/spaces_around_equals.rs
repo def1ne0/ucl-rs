@@ -50,8 +50,8 @@ impl Rule for SpacesAroundEquals {
 
                  (!edits.is_empty()).then_some({
                     let mut d = Diag::new(
-                        "ENV003",
-                        Severity::Advice,
+                        Self::ID,
+                        Self::SEVERITY,
                         "unnecessary whitespace around `=`"
                     );
 

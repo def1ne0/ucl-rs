@@ -47,8 +47,8 @@ impl Rule for InlineCommentInValue {
                 };
 
                 let mut d = Diag::new(
-                    "ENV004",
-                    Severity::Advice,
+                    Self::ID,
+                    Self::SEVERITY,
                     "inline comment in value",
                 );
                 d.span = Some(cmt_span);

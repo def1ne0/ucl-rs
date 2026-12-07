@@ -45,8 +45,8 @@ impl Rule for DuplicateKey {
             match first.get(&name) {
                 Some(&line) => {
                     let mut d = Diag::new(
-                        "ENV002",
-                        Severity::Error,
+                        Self::ID,
+                        Self::SEVERITY,
                         format!("duplicated key `{key}` (first defined on line {line})")
                     );
 

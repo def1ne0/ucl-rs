@@ -40,13 +40,13 @@ impl Rule for QuoteMismatch {
                 if t.is_empty() {
                     return None;
                 }
-
+                let key = e.key_token().map(|k| k.text().to_string()).unwrap_or_default();
                 let first = t.chars().next().unwrap_or(' ');
                 let last = t.chars().next_back().unwrap_or(' ');
                 let is_quote = |c: char| -> bool { c == '"' || c == '\'' };
                 let char_count = t.chars().count();
 
-                let _problem = if is_quote(first) && first == last && char_count >= 2 {
+                let problem = if is_quote(first) && first == last && char_count >= 2 {
                     None
                 } else if is_quote(first) {
                     Some(format!("value starts with `{first}` but does not end with it"))
@@ -59,7 +59,7 @@ impl Rule for QuoteMismatch {
                 let mut d = Diag::new(
                     Self::ID,
                     Self::SEVERITY,
-                    Self::DESC,
+                    format!("unbalanced quotes in value of `{key}`: {problem}"),
                 );
                 d.span = value.trimmed_span();
                 d.label = Some("quote mismatch".into());

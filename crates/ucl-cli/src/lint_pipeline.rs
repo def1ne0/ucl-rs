@@ -1,6 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::Arc;
 use miette::{NamedSource, Report};
 use ucl_rules::{apply_fixes, count_by_severity, lint_source, select_rules, Diag, Lang, Rule};
 use crate::file_discovery::discover;
@@ -15,6 +16,25 @@ pub struct FileLint {
     diags: Vec<Diag>,
     fixed: usize,
     read_error: Option<String>,
+}
+
+pub(crate) fn redact_source(raw: &str, secrets: &[(usize, usize)]) -> Arc<str> {
+    if secrets.is_empty() {
+        return Arc::from(raw);
+    }
+
+    let mut bytes = raw.as_bytes().to_vec();
+
+    for &(start, end) in secrets {
+        if end <= bytes.len() && start < end {
+            bytes[start..end].fill(b'*');
+        }
+    }
+
+    let masked = String::from_utf8(bytes)
+        .unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned());
+
+    Arc::from(masked)
 }
 
 pub fn run_lint(
@@ -87,11 +107,23 @@ pub fn run_lint(
             continue;
         }
 
-        let named = NamedSource::new(file.path.display().to_string(), file.src.clone());
+        let secret_spans = file.diags
+            .iter()
+            .filter(|d| d.rule == "ENV001")
+            .filter_map(|d| d.span)
+            .collect::<Vec<_>>();
+
+        let named_source = NamedSource::new(
+            file.path.display().to_string(),
+            redact_source(
+                &file.src,
+                &secret_spans
+            )
+        );
 
         for diag in &file.diags {
             let report = Report::new(DiagView { diag: diag.clone()})
-                .with_source_code(named.clone());
+                .with_source_code(named_source.clone());
             eprintln!("{report:?}");
         }
 

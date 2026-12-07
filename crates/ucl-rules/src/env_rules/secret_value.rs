@@ -50,8 +50,8 @@ impl Rule for SecretValue {
 
                 hit.then(|| {
                     let mut d = Diag::new(
-                        "ENV001",
-                        Severity::Error,
+                        Self::ID,
+                        Self::SEVERITY,
                         format!("possible plaintext secret in `{key}`"),
                     );
 

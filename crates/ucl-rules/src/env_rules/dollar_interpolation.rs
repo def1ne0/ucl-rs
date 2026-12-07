@@ -47,7 +47,7 @@ impl Rule for DollarInterpolation {
                 let mut d = Diag::new(
                     Self::ID,
                     Self::SEVERITY,
-                    Self::DESC,
+                    format!("possible unintended interpolation in `{key}"),
                 );
                 d.span = value.trimmed_span();
                 d.label = Some("value contains `$`".into());

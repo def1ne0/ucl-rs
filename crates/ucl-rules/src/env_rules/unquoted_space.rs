@@ -56,7 +56,7 @@ impl Rule for UnquotedSpace {
                 let mut d = Diag::new(
                     Self::ID,
                     Self::SEVERITY,
-                    Self::DESC,
+                    format!("unquoted value with whitespace in `{key}`"),
                 );
                 d.span = Some(span);
                 d.label = Some("value contains whitespace".into());
