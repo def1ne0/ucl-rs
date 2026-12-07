@@ -170,4 +170,19 @@ pub(crate) mod tests {
             .and_then(|d| d.span)
             .unwrap_or_else(|| panic!("rule {rule} did not fire"))
     }
+
+    #[test]
+    fn spans_are_precise() {
+        assert_eq!(first_span("FOO = bar\n", "ENV003"), (4, 5));
+        assert_eq!(first_span("KEY=value # note\n", "ENV004"), (10, 16));
+        assert_eq!(first_span("A=1   \n", "ENV009"), (3, 6));
+    }
+
+    #[test]
+    fn mixed_rules_do_not_collide() {
+        let src = "FOO = hello world   \n";
+        let (out, stats) = apply_fixes(src, &env_diags(src));
+        assert_eq!(out, "FOO=\"hello world\"\n");
+        assert_eq!(stats.fixes_skipped, 0);
+    }
 }

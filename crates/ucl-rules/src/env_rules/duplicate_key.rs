@@ -7,21 +7,28 @@ use crate::util::line_of;
 
 pub struct DuplicateKey;
 
+impl DuplicateKey {
+    const ID: &'static str = "ENV002";
+    const LANG: Lang = Lang::Env;
+    const DESC: &'static str = "duplicate keys (last one wins silently)";
+    const SEVERITY: Severity = Severity::Error;
+}
+
 impl Rule for DuplicateKey {
     fn id(&self) -> &'static str {
-        "ENV002"
+        Self::ID
     }
 
     fn lang(&self) -> Lang {
-        Lang::Env
+        Self::LANG
     }
 
     fn desc(&self) -> &'static str {
-        "duplicate keys (last one wins silently)"
+        Self::DESC
     }
 
     fn severity(&self) -> Severity {
-        Severity::Error
+        Self::SEVERITY
     }
 
     fn check(&self, input: &LintInput) -> Vec<Diag> {

@@ -7,21 +7,28 @@ use crate::util::{is_secret_key_name, is_secret_shaped};
 
 pub struct SecretValue;
 
+impl SecretValue {
+    const ID: &'static str = "ENV001";
+    const LANG: Lang = Lang::Env;
+    const DESC: &'static str = "detects plaintext secrets in values";
+    const SEVERITY: Severity = Severity::Error;
+}
+
 impl Rule for SecretValue {
     fn id(&self) -> &'static str {
-        "ENV001"
+        Self::ID
     }
 
     fn lang(&self) -> Lang {
-        Lang::Env
+        Self::LANG
     }
 
     fn desc(&self) -> &'static str {
-        "detects plaintext secrets in values"
+        Self::DESC
     }
 
     fn severity(&self) -> Severity {
-        Severity::Error
+        Self::SEVERITY
     }
 
     fn check(&self, input: &LintInput) -> Vec<Diag> {

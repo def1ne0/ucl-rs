@@ -5,21 +5,28 @@ use crate::rule::{LintInput, Rule};
 
 pub struct SpacesAroundEquals;
 
+impl SpacesAroundEquals {
+    const ID: &'static str = "ENV003";
+    const LANG: Lang = Lang::Env;
+    const DESC: &'static str = "unnecessary whitespace around `=`";
+    const SEVERITY: Severity = Severity::Advice;
+}
+
 impl Rule for SpacesAroundEquals {
     fn id(&self) -> &'static str {
-        "ENV003"
+        Self::ID
     }
 
     fn lang(&self) -> Lang {
-        Lang::Env
+        Self::LANG
     }
 
     fn desc(&self) -> &'static str {
-        "unnecessary whitespace around `=`"
+        Self::DESC
     }
 
     fn severity(&self) -> Severity {
-        Severity::Advice
+        Self::SEVERITY
     }
 
     fn check(&self, input: &LintInput) -> Vec<Diag> {
