@@ -1,5 +1,5 @@
-use rowan::{Language, SyntaxKind as RawSyntaxKind, SyntaxNode, SyntaxToken,
-            ast::AstNode
+use rowan::{
+    Language, SyntaxKind as RawSyntaxKind, SyntaxNode, SyntaxToken,
 };
 use crate::env::lexer::{EnvToken};
 
@@ -90,17 +90,9 @@ impl Language for EnvLang {
 pub type EnvSyntaxNode = SyntaxNode<EnvLang>;
 pub type EnvSyntaxToken = SyntaxToken<EnvLang>;
 
-pub fn span_of(syntax: &impl AstNode<Language = EnvLang>) -> (usize, usize) {
-    let r = syntax.syntax().text_range();
-    (usize::from(r.start()), usize::from(r.end()))
-}
 
 pub fn token_span(token: &EnvSyntaxToken) -> (usize, usize) {
     let r = token.text_range();
+
     (usize::from(r.start()), usize::from(r.end()))
-}
-
-#[cfg(test)]
-mod tests {
-
 }

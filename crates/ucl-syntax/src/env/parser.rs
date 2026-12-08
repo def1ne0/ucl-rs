@@ -63,8 +63,7 @@ impl EnvParser<'_, '_> {
 
     // TODO: prove that `self.pos` is a valid index
     fn eat(&mut self) {
-        // UNSAFE
-        let tok = unsafe { self.toks.get_unchecked(self.pos) };
+        let tok = self.toks[self.pos];
         let kind: EnvSyntax = tok.kind.into();
         let text = &self.src[tok.span.0..tok.span.1];
         self.builder.token(EnvLang::kind_to_raw(kind), text);
