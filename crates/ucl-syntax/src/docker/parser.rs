@@ -8,7 +8,7 @@ pub struct DockerParse {
     pub errors: Vec<ParseError>,
 }
 
-fn parse(src: &str) -> DockerParse {
+pub fn parse(src: &str) -> DockerParse {
     let toks = lex(src);
 
     let mut parser = DockerParser {
@@ -195,7 +195,7 @@ impl<'a, 'b> DockerParser<'a, 'b> {
         self.finish();
 
         let msg = match word {
-            Some(w) => format!("unknown word `{w}`"),
+            Some(w) => format!("unknown instruction `{w}`"),
             None => "invalid line: expected `INSTRUCTION args`".to_string(),
         };
         self.push_err(&msg, (start, end));
@@ -227,6 +227,14 @@ mod tests {
             let p = parse(src);
             assert_eq!(p.root.to_string(), src, "lossless failed for {src:?}");
         }
+    }
+
+    #[test]
+    fn unknown_instruction_is_error() {
+        let p = parse("FOO bar\n");
+        assert_eq!(p.errors.len(), 1);
+        assert_eq!(p.errors[0].msg, "unknown instruction `FOO`");
+        assert_eq!(p.errors[0].span, (0, 7));
     }
 }
 
