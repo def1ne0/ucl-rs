@@ -1,6 +1,6 @@
-use crate::{Diag, Lang, Rule, Severity};
+use crate::core::{Diag, Lang, Severity};
+use crate::rule::{LintInput, Rule};
 use crate::env_rules::file::file;
-use crate::rule::LintInput;
 
 pub struct DollarInterpolation;
 
@@ -67,7 +67,7 @@ impl Rule for DollarInterpolation {
 
 #[cfg(test)]
 mod tests {
-    use crate::core::tests::ids;
+    use crate::core::tests::env::ids;
 
     #[test]
     fn env010_dollar() {

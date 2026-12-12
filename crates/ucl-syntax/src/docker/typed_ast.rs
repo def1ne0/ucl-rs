@@ -2,7 +2,7 @@ use rowan::{
     Language, SyntaxNode,
     ast::AstNode
 };
-use crate::docker::parser::{parse, DockerParse};
+use crate::docker::parser::{parse_dockerfile, DockerParse};
 use crate::docker::syntax_kinds::{DockerLang, DockerSyntax, DockerSyntaxNode, DockerSyntaxToken};
 
 #[derive(Debug, Copy, Clone, Ord, PartialOrd, Eq, PartialEq)]
@@ -108,7 +108,7 @@ impl AstNode for DockerFile {
 
 impl DockerFile {
     pub fn parse(src: &str) -> DockerParse {
-        parse(src)
+        parse_dockerfile(src)
     }
 
     pub fn instructions(&self) -> impl Iterator<Item = Instr> {
@@ -120,6 +120,7 @@ impl DockerFile {
     }
 }
 
+#[derive(Debug, Clone, Eq, PartialEq)]
 pub struct Instr {
     syntax: DockerSyntaxNode,
 }
@@ -253,7 +254,7 @@ mod tests {
     #[test]
     fn instr_kinds() {
         let src = "FROM x\nRUN y\nCOPY a b\nADD c d\nENV K=V\nARG A=1\nMAINTAINER m\nWORKDIR /app\nHEALTHCHECK CMD x\n";
-        let p = parse(src);
+        let p = parse_dockerfile(src);
         let file = DockerFile::cast(p.root).unwrap();
         let kinds =
             file.instructions().map(|i| i.kind().unwrap().name()).collect::<Vec<_>>();
@@ -265,7 +266,7 @@ mod tests {
 
     #[test]
     fn run_words_span_continuations() {
-        let p = parse("RUN apt-get update \\\n && apt-get install -y curl\n");
+        let p = parse_dockerfile("RUN apt-get update \\\n && apt-get install -y curl\n");
         let file = DockerFile::cast(p.root).unwrap();
         let run = file.instructions().next().unwrap();
         assert_eq!(run.kind(), Some(InstrKind::Run));
@@ -284,7 +285,7 @@ mod tests {
 
     #[test]
     fn exec_form_detection() {
-        let p = parse("CMD [\"sh\", \"-c\"]\nRUN apt-get update\n");
+        let p = parse_dockerfile("CMD [\"sh\", \"-c\"]\nRUN apt-get update\n");
         let file = DockerFile::cast(p.root).unwrap();
         let mut instrs = file.instructions();
         assert!(instrs.next().unwrap().value().unwrap().is_exec_form());

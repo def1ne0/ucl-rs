@@ -1,5 +1,5 @@
 use rowan::ast::AstNode;
-use ucl_syntax::EnvValue;
+use ucl_syntax::env::EnvValue;
 use crate::core::{Diag, Lang, Severity};
 use crate::env_rules::file::file;
 use crate::rule::{LintInput, Rule};
@@ -77,7 +77,7 @@ fn crate_diag_span(value: &EnvValue) -> (usize, usize) {
 
 #[cfg(test)]
 mod tests {
-    use crate::core::tests::{ids};
+    use crate::core::tests::env::{ids};
 
     #[test]
     fn env001_secret_by_name_and_shape() {

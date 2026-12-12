@@ -139,7 +139,7 @@ impl Language for DockerLang {
 pub type DockerSyntaxNode = SyntaxNode<DockerLang>;
 pub type DockerSyntaxToken = SyntaxToken<DockerLang>;
 
-pub fn span_of(token: DockerSyntaxToken) -> (usize, usize) {
+pub fn token_span(token: &DockerSyntaxToken) -> (usize, usize) {
     let r = token.text_range();
 
     (usize::from(r.start()), usize::from(r.end()))

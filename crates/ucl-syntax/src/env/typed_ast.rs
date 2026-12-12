@@ -4,7 +4,7 @@ use rowan::{
 };
 use crate::env::{
     syntax_kinds::{EnvLang, EnvSyntax, EnvSyntaxNode, EnvSyntaxToken},
-    parser::{EnvParse, parse}
+    parser::{EnvParse, parse_env}
 };
 
 
@@ -40,7 +40,7 @@ impl AstNode for EnvFile {
 
 impl EnvFile {
     pub fn parse(src: &str) -> EnvParse {
-        parse(src)
+        parse_env(src)
     }
 
     pub fn entries(&self) -> impl Iterator<Item = EnvEntry> {
@@ -208,7 +208,7 @@ mod tests {
 
     #[test]
     fn ast_entries_and_errors() {
-        let p = parse("A=1\nBAD line\nB = 2\n");
+        let p = parse_env("A=1\nBAD line\nB = 2\n");
         let file = EnvFile::cast(p.root).unwrap();
 
         let entries: Vec<(String, String)> = file
@@ -229,7 +229,7 @@ mod tests {
 
     #[test]
     fn value_helpers() {
-        let p = parse("A=   \nB=\nC= x \n");
+        let p = parse_env("A=   \nB=\nC= x \n");
         let file = EnvFile::cast(p.root).unwrap();
         let values: Vec<EnvValue> = file.entries()
             .map(|e| e.value().unwrap())
@@ -241,7 +241,7 @@ mod tests {
 
     #[test]
     fn inline_comment_attached_to_entry() {
-        let p = parse("KEY=value # note\n");
+        let p = parse_env("KEY=value # note\n");
         let file = EnvFile::cast(p.root).unwrap();
         let entry = file.entries().next().unwrap();
         let comment = entry.inline_comment().unwrap();

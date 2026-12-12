@@ -1,7 +1,6 @@
-use crate::{Diag, Lang, Rule, Severity};
-use crate::core::{Edit, Fix};
+use crate::core::{Diag, Lang, Severity, Edit, Fix};
 use crate::env_rules::file::file;
-use crate::rule::{LintInput};
+use crate::rule::{LintInput, Rule};
 
 pub struct CrlfLineEndings;
 
@@ -64,7 +63,7 @@ impl Rule for CrlfLineEndings {
 
 #[cfg(test)]
 mod tests {
-    use crate::core::tests::{ids, fixed};
+    use crate::core::tests::env::{ids, fixed};
 
     #[test]
     fn env007_crlf() {

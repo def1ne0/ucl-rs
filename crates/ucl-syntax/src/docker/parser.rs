@@ -8,7 +8,7 @@ pub struct DockerParse {
     pub errors: Vec<ParseError>,
 }
 
-pub fn parse(src: &str) -> DockerParse {
+pub fn parse_dockerfile(src: &str) -> DockerParse {
     let toks = lex(src);
 
     let mut parser = DockerParser {
@@ -224,14 +224,14 @@ mod tests {
             "RUN echo \\\n",
         ];
         for src in fixtures {
-            let p = parse(src);
+            let p = parse_dockerfile(src);
             assert_eq!(p.root.to_string(), src, "lossless failed for {src:?}");
         }
     }
 
     #[test]
     fn unknown_instruction_is_error() {
-        let p = parse("FOO bar\n");
+        let p = parse_dockerfile("FOO bar\n");
         assert_eq!(p.errors.len(), 1);
         assert_eq!(p.errors[0].msg, "unknown instruction `FOO`");
         assert_eq!(p.errors[0].span, (0, 7));

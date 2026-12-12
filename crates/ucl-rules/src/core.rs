@@ -1,5 +1,5 @@
 use ucl_syntax::{ParseError};
-use crate::env_rules;
+use crate::{docker_rules, env_rules};
 use crate::rule::Rule;
 
 #[derive(Debug, Copy, Clone, Ord, PartialOrd, Eq, PartialEq)]
@@ -84,7 +84,7 @@ impl Diag {
 pub fn all_rules() -> Vec<Box<dyn Rule>> {
     let mut rules = Vec::with_capacity(20);
     rules.extend(env_rules::all_rules());
-    // TODO: rules.extend(docker_rules::all_rules());
+    rules.extend(docker_rules::all_rules());
     rules
 }
 
@@ -146,25 +146,48 @@ pub fn count_by_severity(diags: &[&Diag]) -> (usize, usize, usize) {
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use crate::core::{Diag, Lang};
-    use crate::env_rules::all_rules;
     use crate::fix::apply_fixes;
-    use crate::linting::lint_source;
+    
+    pub(crate) mod env {
+        use crate::core::{Diag, Lang};
+        use crate::env_rules::all_rules;
+        use crate::fix::apply_fixes;
+        use crate::linting::lint_source;
 
-    pub fn env_diags(src: &str) -> Vec<Diag> {
-        lint_source(Lang::Env, src, &all_rules())
+        pub fn diags(src: &str) -> Vec<Diag> {
+            lint_source(Lang::Env, src, &all_rules())
+        }
+
+        pub fn ids(src: &str) -> Vec<&'static str> {
+            diags(src).iter().map(|d| d.rule).collect()
+        }
+
+        pub fn fixed(src: &str) -> String {
+            apply_fixes(src, &diags(src)).0
+        }
     }
+    
+    pub(crate) mod docker {
+        use crate::core::{Diag, Lang};
+        use crate::docker_rules::all_rules;
+        use crate::fix::apply_fixes;
+        use crate::linting::lint_source;
 
-    pub fn ids(src: &str) -> Vec<&'static str> {
-        env_diags(src).iter().map(|d| d.rule).collect()
-    }
+        pub fn diags(src: &str) -> Vec<Diag> {
+            lint_source(Lang::Docker, src, &all_rules())
+        }
 
-    pub fn fixed(src: &str) -> String {
-        apply_fixes(src, &env_diags(src)).0
+        pub fn ids(src: &str) -> Vec<&'static str> {
+            diags(src).iter().map(|d| d.rule).collect()
+        }
+
+        pub fn fixed(src: &str) -> String {
+            apply_fixes(src, &diags(src)).0
+        }
     }
 
     fn first_span(src: &str, rule: &str) -> (usize, usize) {
-        env_diags(src)
+        env::diags(src)
             .into_iter()
             .find(|d| d.rule == rule)
             .and_then(|d| d.span)
@@ -181,7 +204,7 @@ pub(crate) mod tests {
     #[test]
     fn mixed_rules_do_not_collide() {
         let src = "FOO = hello world   \n";
-        let (out, stats) = apply_fixes(src, &env_diags(src));
+        let (out, stats) = apply_fixes(src, &env::diags(src));
         assert_eq!(out, "FOO=\"hello world\"\n");
         assert_eq!(stats.fixes_skipped, 0);
     }

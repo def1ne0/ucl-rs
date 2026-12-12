@@ -1,9 +1,9 @@
 use rowan::ast::AstNode;
-use ucl_syntax::{token_span, EnvSyntax, EnvValue};
-use crate::{Diag, Lang, Rule, Severity};
+use ucl_syntax::env::{token_span, EnvSyntax, EnvValue};
+use crate::core::{Diag, Lang, Severity};
+use crate::rule::{LintInput, Rule};
 use crate::core::{Edit, Fix};
 use crate::env_rules::file::file;
-use crate::rule::LintInput;
 
 pub struct TrailingWhitespace;
 
@@ -80,7 +80,7 @@ impl Rule for TrailingWhitespace {
 
 #[cfg(test)]
 mod tests {
-    use crate::core::tests::{ids, fixed};
+    use crate::core::tests::env::{ids, fixed};
 
     #[test]
     fn env009_trailing_whitespace_fix() {

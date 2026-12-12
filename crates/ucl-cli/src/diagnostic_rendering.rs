@@ -1,7 +1,7 @@
 use std::fmt;
 use std::fmt::{Formatter};
 use miette::{Diagnostic, LabeledSpan, Severity as MSeverity};
-use ucl_rules::{Diag, Severity};
+use ucl_rules::core::{Diag, Severity};
 
 #[derive(Debug)]
 pub(crate) struct DiagView {
@@ -33,7 +33,7 @@ impl Diagnostic for DiagView {
         self.diag.help.as_ref().map(|help| Box::new(help) as Box<dyn fmt::Display>)
     }
 
-    fn labels(&self) -> Option<Box<dyn Iterator<Item=LabeledSpan> + '_>> {
+    fn labels(&self) -> Option<Box<dyn Iterator<Item = LabeledSpan> + '_>> {
         self.diag.span.map(|(start, end)| {
             let len = end.saturating_sub(start);
             let label = self.diag.label.clone();

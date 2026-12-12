@@ -3,7 +3,12 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
 use miette::{NamedSource, Report};
-use ucl_rules::{apply_fixes, count_by_severity, lint_source, select_rules, Diag, Lang, Rule};
+use ucl_rules::{
+    fix::apply_fixes,
+    core::{count_by_severity, Diag, Lang, select_rules},
+    linting::lint_source,
+    rule::Rule,
+};
 use crate::file_discovery::discover;
 use rayon::prelude::*;
 use crate::diagnostic_rendering::DiagView;
@@ -109,7 +114,7 @@ pub fn run_lint(
 
         let secret_spans = file.diags
             .iter()
-            .filter(|d| d.rule == "ENV001")
+            .filter(|d| d.rule == "ENV001" || d.rule == "DOCK010")
             .filter_map(|d| d.span)
             .collect::<Vec<_>>();
 
@@ -192,4 +197,17 @@ pub(crate) fn lint_one(path: &Path, lang: Lang, rules: &[Box<dyn Rule>]) -> File
     }
 
     file
+}
+
+#[cfg(test)]
+mod tests {
+    use ucl_rules::core::{Lang, all_rules};
+    use ucl_rules::linting::lint_source;
+
+    #[test]
+    fn lint_source_end_to_end() {
+        let rules = all_rules();
+        let diags = lint_source(Lang::Env, "A = 1\n", &rules);
+        assert!(diags.iter().any(|d| d.rule == "ENV003"));
+    }
 }

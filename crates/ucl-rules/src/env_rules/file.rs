@@ -1,4 +1,4 @@
-use ucl_syntax::EnvFile;
+use ucl_syntax::env::EnvFile;
 use crate::rule::{LintInput, Tree};
 
 pub fn file<'a>(input: &'a LintInput) -> Option<&'a EnvFile> {

@@ -1,4 +1,4 @@
-use ucl_syntax::{token_span, EnvSyntax};
+use ucl_syntax::env::{token_span, EnvSyntax};
 use crate::core::{Diag, Edit, Fix, Lang, Severity};
 use crate::env_rules::file::file;
 use crate::rule::{LintInput, Rule};
@@ -73,7 +73,7 @@ impl Rule for SpacesAroundEquals {
 
 #[cfg(test)]
 mod tests {
-    use crate::core::tests::{ids, fixed};
+    use crate::core::tests::env::{ids, fixed};
 
     #[test]
     fn env003_spaces_around_eq_fix() {

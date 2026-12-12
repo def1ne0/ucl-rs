@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use ucl_syntax::token_span;
+use ucl_syntax::env::token_span;
 use crate::core::{Diag, Lang, Severity};
 use crate::env_rules::file::file;
 use crate::rule::{LintInput, Rule};
@@ -71,7 +71,7 @@ impl Rule for DuplicateKey {
 
 #[cfg(test)]
 mod tests {
-    use crate::core::tests::{ids, env_diags};
+    use crate::core::tests::env::{ids, diags};
 
     #[test]
     fn env002_duplicates() {
@@ -79,7 +79,7 @@ mod tests {
         let got = ids("A=1\na=2\n");
         assert!(got.contains(&"ENV002"));
         assert!(!ids("A=1\nB=2\n").contains(&"ENV002"));
-        let d = env_diags("A=1\nA=2\n").remove(0);
+        let d = diags("A=1\nA=2\n").remove(0);
         assert!(d.msg.contains("line 1"));
     }
 }

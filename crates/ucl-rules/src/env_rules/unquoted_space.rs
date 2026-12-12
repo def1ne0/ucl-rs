@@ -1,7 +1,7 @@
-use crate::{Diag, Lang, Rule, Severity};
+use crate::core::{Diag, Lang, Severity};
+use crate::rule::{LintInput, Rule};
 use crate::core::{Edit, Fix};
 use crate::env_rules::file::file;
-use crate::rule::LintInput;
 
 pub struct UnquotedSpace;
 
@@ -83,7 +83,7 @@ impl Rule for UnquotedSpace {
 
 #[cfg(test)]
 mod tests {
-    use crate::core::tests::{fixed, ids};
+    use crate::core::tests::env::{fixed, ids};
 
     #[test]
     fn env008_unquoted_space_fix() {

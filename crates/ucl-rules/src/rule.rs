@@ -1,4 +1,4 @@
-use ucl_syntax::{DockerFile, EnvFile};
+use ucl_syntax::{docker::DockerFile, env::EnvFile};
 use crate::core::{Diag, Lang, Severity};
 
 pub enum Tree<'a> {

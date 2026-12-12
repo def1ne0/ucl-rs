@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use walkdir::WalkDir;
-use ucl_rules::Lang;
+use ucl_rules::core::Lang;
 
 const SKIP_DIRS: &[&str] = &[
     ".git", "node_modules", "target", "vendor", ".venv", "venv", "__pycache__", ".idea",
@@ -75,4 +75,23 @@ pub(crate) fn discover(paths: &[PathBuf]) -> Result<Vec<(PathBuf, Lang)>, Vec<St
     found.sort();
     found.dedup();
     Ok(found)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn classify_names() {
+        assert_eq!(classify(Path::new(".env")), Some(Lang::Env));
+        assert_eq!(classify(Path::new(".env.local")), Some(Lang::Env));
+        assert_eq!(classify(Path::new(".env.production")), Some(Lang::Env));
+        assert_eq!(classify(Path::new("Dockerfile")), Some(Lang::Docker));
+        assert_eq!(classify(Path::new("Dockerfile.dev")), Some(Lang::Docker));
+        assert_eq!(classify(Path::new("api.dockerfile")), Some(Lang::Docker));
+        assert_eq!(classify(Path::new("dockerfile")), Some(Lang::Docker)); // case-insensitive
+        assert_eq!(classify(Path::new("env.txt")), None);
+        assert_eq!(classify(Path::new("src/main.rs")), None);
+        assert_eq!(classify(Path::new("env")), None); // plain `env` is not a dotenv file
+    }
 }

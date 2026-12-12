@@ -1,8 +1,8 @@
-use ucl_syntax::{token_span, EnvSyntax};
-use crate::{Diag, Lang, Rule, Severity};
+use ucl_syntax::env::{token_span, EnvSyntax};
+use crate::core::{Diag, Lang, Severity};
+use crate::rule::{LintInput, Rule};
 use crate::core::{Edit, Fix};
 use crate::env_rules::file::file;
-use crate::rule::LintInput;
 
 pub struct InlineCommentInValue;
 
@@ -67,7 +67,7 @@ impl Rule for InlineCommentInValue {
 
 #[cfg(test)]
 mod tests {
-    use crate::core::tests::{ids, fixed};
+    use crate::core::tests::env::{ids, fixed};
     #[test]
     fn env004_inline_comment_fix() {
         assert!(ids("KEY=value # note\n").contains(&"ENV004"));

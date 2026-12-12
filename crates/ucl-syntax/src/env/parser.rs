@@ -10,7 +10,7 @@ pub struct EnvParse {
     pub errors: Vec<ParseError>
 }
 
-pub fn parse(src: &str) -> EnvParse {
+pub fn parse_env(src: &str) -> EnvParse {
     let toks = lex(src);
     let mut parser = EnvParser {
         src,
@@ -213,7 +213,7 @@ mod tests {
         ];
 
         for src in srcs {
-            let p = parse(src);
+            let p = parse_env(src);
             assert_eq!(p.root.to_string(), src, "fail for {src:?}")
         }
     }

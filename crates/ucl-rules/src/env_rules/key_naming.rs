@@ -1,7 +1,7 @@
-use ucl_syntax::token_span;
-use crate::{Diag, Lang, Rule, Severity};
+use ucl_syntax::env::token_span;
+use crate::core::{Diag, Lang, Severity};
+use crate::rule::{LintInput, Rule};
 use crate::env_rules::file::file;
-use crate::rule::LintInput;
 
 pub struct KeyNaming;
 
@@ -73,7 +73,7 @@ impl Rule for KeyNaming {
 
 #[cfg(test)]
 mod tests {
-    use crate::core::tests::ids;
+    use crate::core::tests::env::ids;
 
     #[test]
     fn env005_key_naming() {

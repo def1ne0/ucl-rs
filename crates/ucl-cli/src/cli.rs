@@ -1,10 +1,10 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use ucl_rules::env_rules::{all_rules};
+use ucl_rules::core::{all_rules};
 use clap::{Parser, Subcommand};
 
-use ucl_rules::{Lang, Severity};
+use ucl_rules::core::{Lang, Severity};
 
 #[derive(Parser, Debug)]
 #[command(
@@ -59,4 +59,27 @@ pub(crate) fn list_rules() -> ExitCode {
     ExitCode::SUCCESS
 }
 
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    #[test]
+    fn cli_parsing() {
+        // bare `ucl` -> lint the current directory
+        let cli = Cli::try_parse_from(["ucl"]).unwrap();
+        assert!(cli.command.is_none() && cli.paths.is_empty() && !cli.fix);
+        // paths + flags in any order
+        let cli = Cli::try_parse_from(["ucl", "--fix", "a", "b"]).unwrap();
+        assert!(cli.fix);
+        assert_eq!(cli.paths, vec![PathBuf::from("a"), PathBuf::from("b")]);
+        assert!(cli.rules.is_none());
+        assert!(cli.skip.is_empty());
+        // comma-separated rule filter
+        let cli = Cli::try_parse_from(["ucl", "--rules", "ENV003,ENV009"]).unwrap();
+        assert_eq!(cli.rules.unwrap(), vec!["ENV003".to_string(), "ENV009".to_string()]);
+        // subcommand
+        let cli = Cli::try_parse_from(["ucl", "rules"]).unwrap();
+        assert!(matches!(cli.command, Some(Command::Rules)));
+    }
+}
 
