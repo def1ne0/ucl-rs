@@ -7,10 +7,10 @@ use ucl_rules::{
     fix::apply_fixes,
     core::{count_by_severity, Diag, Lang, select_rules},
     linting::lint_source,
-    rule::Rule,
 };
 use crate::file_discovery::discover;
 use rayon::prelude::*;
+use ucl_rules::rule::AnyRule;
 use crate::diagnostic_rendering::DiagView;
 
 /// Per file lint result
@@ -74,14 +74,12 @@ pub fn run_lint(
 
     let mut lints = files
         .par_iter()
-        .map(|(path, lang)| lint_one(path, *lang, &rules))
+        .map(|(path, lang)| lint_one(path, *lang, rules.iter().copied()))
         .collect::<Vec<_>>();
 
     lints.sort_by(|a, b| a.path.cmp(&b.path));
 
     if fix {
-        let rules_ref = &rules;
-
         lints
             .par_iter_mut()
             .for_each(|file| {
@@ -99,7 +97,7 @@ pub fn run_lint(
                         Ok(()) => {
                             file.fixed = stats.fixes_applied;
                             file.src = new_src;
-                            file.diags = lint_source(file.lang, &file.src, rules_ref);
+                            file.diags = lint_source(file.lang, &file.src, rules.iter().copied());
                         }
                     }
                 }
@@ -178,7 +176,7 @@ pub fn run_lint(
     ExitCode::from(1)
 }
 
-pub(crate) fn lint_one(path: &Path, lang: Lang, rules: &[Box<dyn Rule>]) -> FileLint {
+pub(crate) fn lint_one<'a>(path: &Path, lang: Lang, rules: impl IntoIterator<Item = &'a AnyRule>) -> FileLint {
     let mut file = FileLint {
         path: path.to_path_buf(),
         lang,
@@ -207,7 +205,7 @@ mod tests {
     #[test]
     fn lint_source_end_to_end() {
         let rules = all_rules();
-        let diags = lint_source(Lang::Env, "A = 1\n", &rules);
+        let diags = lint_source(Lang::Env, "A = 1\n", rules.iter());
         assert!(diags.iter().any(|d| d.rule == "ENV003"));
     }
 }

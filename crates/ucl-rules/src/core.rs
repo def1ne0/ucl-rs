@@ -1,6 +1,26 @@
 use ucl_syntax::{ParseError};
-use crate::{docker_rules, env_rules};
-use crate::rule::Rule;
+use crate::docker_rules::add_insted_of_copy::AddInsteadOfCopy;
+use crate::docker_rules::apt_missing_yes::AptMissingYes;
+use crate::docker_rules::apt_update_no_clean::AptUpdateNoClean;
+use crate::docker_rules::maintainer_deprecated::MaintainerDeprecated;
+use crate::docker_rules::missing_healthcheck::MissingHealthcheck;
+use crate::docker_rules::missing_user::MissingUser;
+use crate::docker_rules::secret_in_env_arg::SecretInEnvArg;
+use crate::docker_rules::sudo_in_run::SudoInRun;
+use crate::docker_rules::unpinned_base_image::UnpinnedBaseImage;
+use crate::docker_rules::workdir_relative::WorkdirRelative;
+
+use crate::env_rules::crlf_line_endings::CrlfLineEndings;
+use crate::env_rules::dollar_interpolation::DollarInterpolation;
+use crate::env_rules::duplicate_key::DuplicateKey;
+use crate::env_rules::inline_comment_in_value::InlineCommentInValue;
+use crate::env_rules::key_naming::KeyNaming;
+use crate::env_rules::quote_mismatch::QuoteMismatch;
+use crate::env_rules::secret_value::SecretValue;
+use crate::env_rules::spaces_around_equals::SpacesAroundEquals;
+use crate::env_rules::trailing_whitespace::TrailingWhitespace;
+use crate::env_rules::unquoted_space::UnquotedSpace;
+use crate::rule::{AnyRule, DockerRule, EnvRule, Rule};
 
 #[derive(Debug, Copy, Clone, Ord, PartialOrd, Eq, PartialEq)]
 pub enum Lang {
@@ -81,15 +101,37 @@ impl Diag {
     }
 }
 
-pub fn all_rules() -> Vec<Box<dyn Rule>> {
-    let mut rules = Vec::with_capacity(20);
-    rules.extend(env_rules::all_rules());
-    rules.extend(docker_rules::all_rules());
-    rules
+pub const fn all_rules() -> &'static [AnyRule] {
+    &[
+        // EnvRules
+        AnyRule::Env(EnvRule::SecretValue(SecretValue)),
+        AnyRule::Env(EnvRule::DuplicateKey(DuplicateKey)),
+        AnyRule::Env(EnvRule::SpacesAroundEquals(SpacesAroundEquals)),
+        AnyRule::Env(EnvRule::InlineCommentInValue(InlineCommentInValue)),
+        AnyRule::Env(EnvRule::KeyNaming(KeyNaming)),
+        AnyRule::Env(EnvRule::QuoteMismatch(QuoteMismatch)),
+        AnyRule::Env(EnvRule::CrlfLineEndings(CrlfLineEndings)),
+        AnyRule::Env(EnvRule::UnquotedSpace(UnquotedSpace)),
+        AnyRule::Env(EnvRule::TrailingWhitespace(TrailingWhitespace)),
+        AnyRule::Env(EnvRule::DollarInterpolation(DollarInterpolation)),
+        
+        // DockerRules
+        AnyRule::Docker(DockerRule::UnpinnedBaseImage(UnpinnedBaseImage)),
+        AnyRule::Docker(DockerRule::AddInsteadOfCopy(AddInsteadOfCopy)),
+        AnyRule::Docker(DockerRule::AptMissingYes(AptMissingYes)),
+        AnyRule::Docker(DockerRule::AptUpdateNoClean(AptUpdateNoClean)),
+        AnyRule::Docker(DockerRule::SudoInRun(SudoInRun)),
+        AnyRule::Docker(DockerRule::MissingUser(MissingUser)),
+        AnyRule::Docker(DockerRule::MaintainerDeprecated(MaintainerDeprecated)),
+        AnyRule::Docker(DockerRule::WorkdirRelative(WorkdirRelative)),
+        AnyRule::Docker(DockerRule::MissingHealthcheck(MissingHealthcheck)),
+        AnyRule::Docker(DockerRule::SecretInEnvArg(SecretInEnvArg)),
+    ]
 }
 
+
 // TODO: make enum for errors
-pub fn select_rules(only: Option<&[String]>, skip: &[String]) -> Result<Vec<Box<dyn Rule>>, String> {
+pub fn select_rules<'a>(only: Option<&[String]>, skip: &[String]) -> Result<Vec<&'a AnyRule>, String> {
     let all = all_rules();
     let known: Vec<&'static str> = all.iter().map(|r| r.id()).collect();
 
@@ -149,13 +191,12 @@ pub(crate) mod tests {
     use crate::fix::apply_fixes;
     
     pub(crate) mod env {
-        use crate::core::{Diag, Lang};
-        use crate::env_rules::all_rules;
+        use crate::core::{all_rules, Diag, Lang};
         use crate::fix::apply_fixes;
         use crate::linting::lint_source;
 
         pub fn diags(src: &str) -> Vec<Diag> {
-            lint_source(Lang::Env, src, &all_rules())
+            lint_source(Lang::Env, src, all_rules().into_iter())
         }
 
         pub fn ids(src: &str) -> Vec<&'static str> {
@@ -168,13 +209,12 @@ pub(crate) mod tests {
     }
     
     pub(crate) mod docker {
-        use crate::core::{Diag, Lang};
-        use crate::docker_rules::all_rules;
+        use crate::core::{all_rules, Diag, Lang};
         use crate::fix::apply_fixes;
         use crate::linting::lint_source;
 
         pub fn diags(src: &str) -> Vec<Diag> {
-            lint_source(Lang::Docker, src, &all_rules())
+            lint_source(Lang::Docker, src, all_rules().into_iter())
         }
 
         pub fn ids(src: &str) -> Vec<&'static str> {

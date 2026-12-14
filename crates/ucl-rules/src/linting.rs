@@ -2,9 +2,9 @@ use rowan::ast::{AstNode};
 use ucl_syntax::docker::DockerFile;
 use ucl_syntax::env::EnvFile;
 use crate::core::{Diag, Lang};
-use crate::rule::{LintInput, Rule, Tree};
+use crate::rule::{AnyRule, LintInput, Rule, Tree};
 
-pub fn lint_source(lang: Lang, src: &str, rules: &[Box<dyn Rule>]) -> Vec<Diag> {
+pub fn lint_source<'a>(lang: Lang, src: &str, rules: impl IntoIterator<Item = &'a AnyRule>) -> Vec<Diag> {
     let mut diags = Vec::new();
 
     match lang {

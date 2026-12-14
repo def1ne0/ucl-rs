@@ -5,6 +5,7 @@ use ucl_rules::core::{all_rules};
 use clap::{Parser, Subcommand};
 
 use ucl_rules::core::{Lang, Severity};
+use ucl_rules::rule::Rule;
 
 #[derive(Parser, Debug)]
 #[command(

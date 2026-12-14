@@ -11,41 +11,14 @@
 //! | ENV009 | trailing whitespace      | advice   | yes      |
 //! | ENV010 | `$` interpolation        | warning  | —        |
 
-mod secret_value;
-mod file;
-mod duplicate_key;
-mod spaces_around_equals;
-mod inline_comment_in_value;
-mod key_naming;
-mod quote_mismatch;
-mod crlf_line_endings;
-mod unquoted_space;
-mod trailing_whitespace;
-mod dollar_interpolation;
-
-use secret_value::{SecretValue};
-use duplicate_key::{DuplicateKey};
-use crate::env_rules::crlf_line_endings::CrlfLineEndings;
-use crate::env_rules::dollar_interpolation::DollarInterpolation;
-use crate::env_rules::inline_comment_in_value::InlineCommentInValue;
-use crate::env_rules::key_naming::KeyNaming;
-use crate::env_rules::quote_mismatch::QuoteMismatch;
-use crate::env_rules::spaces_around_equals::SpacesAroundEquals;
-use crate::env_rules::trailing_whitespace::TrailingWhitespace;
-use crate::env_rules::unquoted_space::UnquotedSpace;
-use crate::rule::{Rule};
-
-pub fn all_rules() -> Vec<Box<dyn Rule>> {
-    vec![
-        Box::new(SecretValue),
-        Box::new(DuplicateKey),
-        Box::new(SpacesAroundEquals),
-        Box::new(InlineCommentInValue),
-        Box::new(KeyNaming),
-        Box::new(QuoteMismatch),
-        Box::new(CrlfLineEndings),
-        Box::new(UnquotedSpace),
-        Box::new(TrailingWhitespace),
-        Box::new(DollarInterpolation),
-    ]
-}
+pub mod secret_value;
+pub mod file;
+pub mod duplicate_key;
+pub mod spaces_around_equals;
+pub mod inline_comment_in_value;
+pub mod key_naming;
+pub mod quote_mismatch;
+pub mod crlf_line_endings;
+pub mod unquoted_space;
+pub mod trailing_whitespace;
+pub mod dollar_interpolation;
