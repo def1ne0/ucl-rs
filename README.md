@@ -82,12 +82,12 @@ ucl: found 2 problem(s) in 1 file(s): 0 error(s), 1 warning(s), 1 advice
 
 ## ⚙️ Available args and flags
 
-| Flag / Option | Описание |
-| :--- | :--- |
+| Flag / Option | Description                   |
+| :--- |:------------------------------|
 | `--help` | Display reference information |
-| `--version` | Display version |
-| `--fix` | Enable auto-fix |
-| `--skip <RULE1,RULE2,...>` | Skip these rules |
-| `--rules <RULE1,RULE2,...>` | Run a subset of these rules |
+| `--version` | Display version               |
+| `--fix` | Enable auto-fix               |
+| `--skip <RULE1,RULE2,...>` | Skip these rules              |
+| `--rules <RULE1,RULE2,...>` | Run a subset of these rules   |
 
 ---
