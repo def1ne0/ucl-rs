@@ -21,7 +21,7 @@ To build, you will need the **Rust** toolchain (`rustc` and `cargo`) installed.
 
 ### Option 1: Quick installation via Cargo
 ```bash
-cargo install --git https://github.com
+cargo install --git https://github.com/def1ne0/ucl-rs
 ```
 
 ### Option 2: Manual build from repository
