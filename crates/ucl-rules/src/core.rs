@@ -101,6 +101,21 @@ impl Diag {
     }
 }
 
+pub const fn env_rules() -> &'static [EnvRule] {
+    &[
+        EnvRule::SecretValue(SecretValue),
+        EnvRule::DuplicateKey(DuplicateKey),
+        EnvRule::SpacesAroundEquals(SpacesAroundEquals),
+        EnvRule::InlineCommentInValue(InlineCommentInValue),
+        EnvRule::KeyNaming(KeyNaming),
+        EnvRule::QuoteMismatch(QuoteMismatch),
+        EnvRule::CrlfLineEndings(CrlfLineEndings),
+        EnvRule::UnquotedSpace(UnquotedSpace),
+        EnvRule::TrailingWhitespace(TrailingWhitespace),
+        EnvRule::DollarInterpolation(DollarInterpolation),
+    ]
+}
+
 pub const fn all_rules() -> &'static [AnyRule] {
     &[
         // EnvRules
@@ -129,8 +144,6 @@ pub const fn all_rules() -> &'static [AnyRule] {
     ]
 }
 
-
-// TODO: make enum for errors
 pub fn select_rules<'a>(only: Option<&[String]>, skip: &[String]) -> Result<Vec<&'a AnyRule>, String> {
     let all = all_rules();
     let known: Vec<&'static str> = all.iter().map(|r| r.id()).collect();

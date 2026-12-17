@@ -1,3 +1,6 @@
 /target
 **/.idea/**
+**/.vscode/**
 **/samples/**
+**/out/**
+**/node_modules/**

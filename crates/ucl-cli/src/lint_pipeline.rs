@@ -176,7 +176,7 @@ pub fn run_lint(
     ExitCode::from(1)
 }
 
-pub(crate) fn lint_one<'a>(path: &Path, lang: Lang, rules: impl IntoIterator<Item = &'a AnyRule>) -> FileLint {
+pub fn lint_one<'a>(path: &Path, lang: Lang, rules: impl IntoIterator<Item = &'a AnyRule>) -> FileLint {
     let mut file = FileLint {
         path: path.to_path_buf(),
         lang,

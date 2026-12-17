@@ -5,7 +5,7 @@ edition = "2024"
 
 [workspace]
 resolver = "2"
-members = ["crates/ucl-cli", "crates/ucl-rules", "crates/ucl-syntax"]
+members = ["crates/ucl-cli", "crates/ucl-lsp", "crates/ucl-rules", "crates/ucl-syntax"]
 
 [workspace.package]
 version = "0.1.0"
@@ -20,6 +20,9 @@ miette = { version = "7.6.0", features = ["fancy-no-backtrace"]}
 rayon = "1.12.0"
 walkdir = "3.1.1"
 enum_dispatch = "0.3.13"
+tower-lsp = "0.20.0"
+tokio = { version = "1.54.2", features = ["full"] }
+serde_json = "1.0.157"
 
 [profile.release]
 lto = "thin"
