@@ -38,7 +38,7 @@ cargo install --git https://github.com/def1ne0/ucl-rs
 
 3. *(Optional)* Copy the compiled binary file to a system directory that is in your `PATH`:
    ```bash
-   sudo cp target/release/ucl-rs /usr/local/bin/
+   sudo cp target/release/ucl /usr/local/bin/
    ```
 
 ---
