@@ -31,10 +31,10 @@ impl Rule for SecretValue {
         Self::SEVERITY
     }
 
-    fn check(&self, input: &LintInput) -> Vec<Diag> {
-        let Some(file) = file(input) else { return vec![]; };
+    fn check(&self, input: &LintInput, diags: &mut impl Extend<Diag>) {
+        let Some(file) = file(input) else { return; };
 
-        file.entries()
+        let new_diags = file.entries()
             .filter_map(|e| {
                 let key_tok = e.key_token()?;
                 let env_value = e.value()?;
@@ -65,8 +65,9 @@ impl Rule for SecretValue {
 
                     d
                 })
-            })
-            .collect()
+            });
+        
+        diags.extend(new_diags);
     }
 }
 

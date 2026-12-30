@@ -28,17 +28,17 @@ impl Rule for MissingUser {
         Self::SEVERITY
     }
 
-    fn check(&self, input: &LintInput) -> Vec<Diag> {
-        let Some(file) = file(input) else { return vec![] };
+    fn check(&self, input: &LintInput, diags: &mut impl Extend<Diag>) {
+        let Some(file) = file(input) else { return };
         let instrs = file.instructions().collect::<Vec<_>>();
         let Some(last_from) = instrs.iter().rposition(|i| i.kind() == Some(InstrKind::From)) else {
-            return vec![]; // no stages at all — a syntax problem already
+            return; // no stages at all — a syntax problem already
         };
         let has_user = instrs[last_from..]
             .iter()
             .any(|i| i.kind() == Some(InstrKind::User));
         if has_user {
-            return vec![];
+            return;
         }
         let from = &instrs[last_from];
         let mut d = Diag::new(
@@ -53,7 +53,8 @@ impl Rule for MissingUser {
              to it before ENTRYPOINT/CMD, e.g. `USER 1000:1000`"
                 .into(),
         );
-        vec![d]
+        
+        diags.extend([d]);
     }
 }
 

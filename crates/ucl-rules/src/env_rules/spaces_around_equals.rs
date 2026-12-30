@@ -29,10 +29,10 @@ impl Rule for SpacesAroundEquals {
         Self::SEVERITY
     }
 
-    fn check(&self, input: &LintInput) -> Vec<Diag> {
-        let Some(file) = file(input) else { return  vec![]; };
+    fn check(&self, input: &LintInput, diags: &mut impl Extend<Diag>) {
+        let Some(file) = file(input) else { return; };
 
-        file.entries()
+        let new_diags = file.entries()
             .filter_map(|e| {
                 let mut edits = Vec::new();
 
@@ -66,8 +66,9 @@ impl Rule for SpacesAroundEquals {
                     d
                  })
 
-            })
-            .collect()
+            });
+        
+        diags.extend(new_diags);
     }
 }
 

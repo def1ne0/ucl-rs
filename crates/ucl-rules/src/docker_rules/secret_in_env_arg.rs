@@ -30,9 +30,8 @@ impl Rule for SecretInEnvArg {
         Self::SEVERITY
     }
 
-    fn check(&self, input: &LintInput) -> Vec<Diag> {
-        let Some(file) = file(input) else { return vec![] };
-        let mut diags = Vec::new();
+    fn check(&self, input: &LintInput, diags: &mut impl Extend<Diag>) {
+        let Some(file) = file(input) else { return; };
 
         for kind in [InstrKind::Env, InstrKind::Arg] {
             for instr in file.instructions_of(kind) {
@@ -54,7 +53,7 @@ impl Rule for SecretInEnvArg {
                 let mut i = 0;
                 while i < tokens.len() {
                     let (name_tok, val_tok, step) = match &tokens[i..] {
-                        [name, eq, next, after, ..]
+                        [name, eq, _next, after, ..]
                         if name.kind() == DockerSyntax::T_WORD
                             && eq.text() == "="
                             && after.text() == "=" =>
@@ -111,12 +110,11 @@ impl Rule for SecretInEnvArg {
                          with BuildKit `--mount=type=secret` instead"
                                 .into()
                         });
-                        diags.push(d);
+                        diags.extend([d]);
                     }
                 }
             }
         }
-        diags
     }
 }
 

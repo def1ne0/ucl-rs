@@ -28,9 +28,10 @@ impl Rule for WorkdirRelative {
         Self::SEVERITY
     }
 
-    fn check(&self, input: &LintInput) -> Vec<Diag> {
-        let Some(file) = file(input) else { return vec![] };
-        file.instructions_of(InstrKind::Workdir)
+    fn check(&self, input: &LintInput, diags: &mut impl Extend<Diag>) {
+        let Some(file) = file(input) else { return; };
+        
+        let new_diags = file.instructions_of(InstrKind::Workdir)
             .filter_map(|instr| {
                 let value = instr.value()?;
                 let word = value.first_word()?;
@@ -60,8 +61,9 @@ impl Rule for WorkdirRelative {
                     [Edit::replace(span, abs)].into_iter()
                 ));
                 Some(d)
-            })
-            .collect()
+            });
+        
+        diags.extend(new_diags);
     }
 }
 

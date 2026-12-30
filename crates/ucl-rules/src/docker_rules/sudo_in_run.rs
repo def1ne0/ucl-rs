@@ -28,10 +28,10 @@ impl Rule for SudoInRun {
         Self::SEVERITY
     }
 
-    fn check(&self, input: &LintInput) -> Vec<Diag> {
-        let Some(file) = file(input) else { return vec![] };
+    fn check(&self, input: &LintInput, diags: &mut impl Extend<Diag>) {
+        let Some(file) = file(input) else { return; };
 
-        run_like(file)
+        let new_diags = run_like(file)
             .into_iter()
             .flat_map(|instr| {
                 let Some(value) = instr.value() else { return vec![] };
@@ -52,8 +52,9 @@ impl Rule for SudoInRun {
                         d
                     })
                     .collect()
-            })
-            .collect()
+            });
+        
+        diags.extend(new_diags);
     }
 }
 

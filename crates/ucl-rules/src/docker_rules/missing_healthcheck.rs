@@ -28,11 +28,11 @@ impl Rule for MissingHealthcheck {
         Self::SEVERITY
     }
 
-    fn check(&self, input: &LintInput) -> Vec<Diag> {
-        let Some(file) = file(input) else { return vec![] };
+    fn check(&self, input: &LintInput, diags: &mut impl Extend<Diag>) {
+        let Some(file) = file(input) else { return; };
 
         if file.instructions().any(|i| i.kind() == Some(InstrKind::Healthcheck)) {
-            return vec![];
+            return;
         }
         let mut d = Diag::new(
             Self::ID,
@@ -44,7 +44,8 @@ impl Rule for MissingHealthcheck {
              exit 1`) so orchestrators can restart unhealthy containers"
                 .into(),
         );
-        vec![d]
+
+        diags.extend([d]);
     }
 }
 

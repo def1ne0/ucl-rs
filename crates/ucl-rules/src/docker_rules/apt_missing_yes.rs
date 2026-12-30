@@ -30,12 +30,13 @@ impl Rule for AptMissingYes {
         Self::SEVERITY
     }
 
-    fn check(&self, input: &LintInput) -> Vec<Diag> {
-        let Some(file) = file(input) else { return vec![]; };
+    fn check(&self, input: &LintInput, diags: &mut impl Extend<Diag>) {
+        let Some(file) = file(input) else { return; };
 
         const YES_FLAGS: &[&str] =
             &["-y", "--yes", "-yq", "-qy", "-qqy", "-yqq", "--assume-yes"];
-        run_like(file)
+        
+        let new_diags = run_like(file)
             .into_iter()
             .filter_map(|instr| {
                 let value = instr.value()?;
@@ -67,8 +68,9 @@ impl Rule for AptMissingYes {
                     ));
                 }
                 Some(d)
-            })
-            .collect()
+            });
+        
+        diags.extend(new_diags);
     }
 }
 

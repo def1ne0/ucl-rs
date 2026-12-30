@@ -31,10 +31,9 @@ impl Rule for DuplicateKey {
         Self::SEVERITY
     }
 
-    fn check(&self, input: &LintInput) -> Vec<Diag> {
-        let Some(file) = file(input) else { return vec![] };
+    fn check(&self, input: &LintInput, diags: &mut impl Extend<Diag>) {
+        let Some(file) = file(input) else { return; };
         let mut first = HashMap::new();
-        let mut diags = Vec::new();
 
         for e in file.entries() {
             let Some(key_tok) = e.key_token() else { continue; };
@@ -57,15 +56,13 @@ impl Rule for DuplicateKey {
                          overrides the earlier one; remove or rename the duplicate"
                             .into(),
                     );
-                    diags.push(d);
+                    diags.extend([d]);
                 }
                 None => {
                     first.insert(name, line_of(input.src, span.0));
                 }
             }
         }
-
-        diags
     }
 }
 

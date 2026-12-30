@@ -3,6 +3,7 @@ use crate::lsp::Backend;
 
 mod lsp;
 mod convert;
+mod lsp_diag_sink;
 
 #[tokio::main]
 async fn main() {

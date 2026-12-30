@@ -18,10 +18,10 @@ impl Rule for UnpinnedBaseImage {
     fn desc(&self) -> &'static str { Self::DESC }
     fn severity(&self) -> Severity { Self::SEVERITY }
 
-    fn check(&self, input: &LintInput) -> Vec<Diag> {
-        let Some(file) = file(input) else { return vec![] };
+    fn check(&self, input: &LintInput, diags: &mut impl Extend<Diag>) {
+        let Some(file) = file(input) else { return; };
 
-        file.instructions_of(InstrKind::From)
+        let new_diags = file.instructions_of(InstrKind::From)
             .filter_map(|instr| {
                 let value = instr.value()?;
 
@@ -77,8 +77,9 @@ impl Rule for UnpinnedBaseImage {
                  `FROM {img}@sha256:<digest>`, so builds are reproducible"
                 ));
                 Some(d)
-            })
-            .collect()
+            });
+        
+        diags.extend(new_diags);
     }
 }
 

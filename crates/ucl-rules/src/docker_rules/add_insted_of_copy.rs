@@ -18,10 +18,10 @@ impl Rule for AddInsteadOfCopy {
     fn desc(&self) -> &'static str { Self::DESC }
     fn severity(&self) -> Severity { Self::SEVERITY }
 
-    fn check(&self, input: &LintInput) -> Vec<Diag> {
-        let Some(file) = file(input) else { return vec![] };
-
-        file.instructions_of(InstrKind::Add)
+    fn check(&self, input: &LintInput, diags: &mut impl Extend<Diag>) {
+        let Some(file) = file(input) else { return; };
+        
+        let new_diags = file.instructions_of(InstrKind::Add)
             .filter_map(|instr| {
                 let value = instr.value()?;
                 let words = arg_words(&value);
@@ -61,8 +61,9 @@ impl Rule for AddInsteadOfCopy {
                     ));
                 }
                 Some(d)
-            })
-            .collect()
+            });
+
+        diags.extend(new_diags);
     }
 }
 

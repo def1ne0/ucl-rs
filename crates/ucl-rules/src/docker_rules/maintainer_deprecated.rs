@@ -28,9 +28,9 @@ impl Rule for MaintainerDeprecated {
         Self::SEVERITY
     }
 
-    fn check(&self, input: &LintInput) -> Vec<Diag> {
-        let Some(file) = file(input) else { return vec![] };
-        file.instructions_of(InstrKind::Maintainer)
+    fn check(&self, input: &LintInput, diags: &mut impl Extend<Diag>) {
+        let Some(file) = file(input) else { return; };
+        let new_diags = file.instructions_of(InstrKind::Maintainer)
             .filter_map(|instr| {
                 let value_text = instr.value().map(|v| v.flat_text()).unwrap_or_default();
                 let mut d = Diag::new(
@@ -49,8 +49,9 @@ impl Rule for MaintainerDeprecated {
                     [Edit::replace(span, replacement)].into_iter(),
                 ));
                 Some(d)
-            })
-            .collect()
+            });
+        
+        diags.extend(new_diags);
     }
 }
 

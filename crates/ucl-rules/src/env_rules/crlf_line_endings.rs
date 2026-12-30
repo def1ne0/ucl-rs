@@ -28,15 +28,15 @@ impl Rule for CrlfLineEndings {
         Self::SEVERITY
     }
 
-    fn check(&self, input: &LintInput) -> Vec<Diag> {
-        let Some(_) = file(input) else { return vec![]; };
+    fn check(&self, input: &LintInput, diags: &mut impl Extend<Diag>) {
+        let Some(_) = file(input) else { return; };
 
         let positions = input.src
             .match_indices("\r\n")
             .map(|(i, _)| i)
             .collect::<Vec<_>>();
 
-        if positions.is_empty() { return vec![] }
+        if positions.is_empty() { return; }
 
         let edits = positions
             .iter()
@@ -57,7 +57,8 @@ impl Rule for CrlfLineEndings {
         );
         d.fix = Some(Fix::new("convert CRLF to LF", edits.into_iter()));
 
-        vec![d]
+        
+        diags.extend([d]);
     }
 }
 

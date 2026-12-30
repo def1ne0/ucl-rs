@@ -39,7 +39,7 @@ pub trait Rule: Send + Sync {
     fn lang(&self) -> Lang;
     fn desc(&self) -> &'static str;
     fn severity(&self) -> Severity;
-    fn check(&self, input: &LintInput) -> Vec<Diag>;
+    fn check(&self, input: &LintInput, diags: &mut impl Extend<Diag>);
 }
 
 #[enum_dispatch::enum_dispatch(Rule)]

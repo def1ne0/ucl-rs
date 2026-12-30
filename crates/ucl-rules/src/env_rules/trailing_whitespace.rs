@@ -31,9 +31,8 @@ impl Rule for TrailingWhitespace {
         Self::SEVERITY
     }
 
-    fn check(&self, input: &LintInput) -> Vec<Diag> {
-        let Some(file) = file(input) else { return vec![]; };
-        let mut diags = Vec::new();
+    fn check(&self, input: &LintInput, diags: &mut impl Extend<Diag>) {
+        let Some(file) = file(input) else { return; };
 
         for line in file.syntax().children() {
             let Some(mut ws) = line.last_token() else { continue; };
@@ -71,10 +70,8 @@ impl Rule for TrailingWhitespace {
             d.span = Some(span);
             d.label = Some("trailing whitespace".into());
             d.fix = Some(Fix::new("trim trailing whitespace", [Edit::delete(span)].into_iter()));
-            diags.push(d);
+            diags.extend([d]);
         }
-
-        diags
     }
 }
 

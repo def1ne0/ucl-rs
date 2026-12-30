@@ -34,10 +34,10 @@ impl Rule for KeyNaming {
         Self::SEVERITY
     }
 
-    fn check(&self, input: &LintInput) -> Vec<Diag> {
-        let Some(file) = file(input) else { return vec![]; };
+    fn check(&self, input: &LintInput, diags: &mut impl Extend<Diag>) {
+        let Some(file) = file(input) else { return; };
 
-        file.entries()
+        let new_diags = file.entries()
             .filter_map(|e| {
                 let key_tok = e.key_token()?;
                 let key = key_tok.text();
@@ -66,8 +66,9 @@ impl Rule for KeyNaming {
                 ));
 
                 Some(d)
-            })
-            .collect()
+            });
+        
+        diags.extend(new_diags);
     }
 }
 

@@ -1,7 +1,7 @@
 use tower_lsp::lsp_types::{Diagnostic, DiagnosticSeverity, NumberOrString, Position, Range};
 use ucl_rules::core::{Diag, Severity};
 
-pub fn to_lsp_diagnostic(diag: &Diag, src: &str) -> Diagnostic {
+pub fn to_lsp_diagnostic(diag: Diag, src: &str) -> Diagnostic {
     let range = diag
         .span
         .map(|(start, end)| {

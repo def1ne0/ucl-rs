@@ -30,9 +30,10 @@ impl Rule for InlineCommentInValue {
         Self::SEVERITY
     }
 
-    fn check(&self, input: &LintInput) -> Vec<Diag> {
-        let Some(file) = file(input) else { return vec![]; };
-        file.entries()
+    fn check(&self, input: &LintInput, diags: &mut impl Extend<Diag>) {
+        let Some(file) = file(input) else { return; };
+        
+        let new_diags = file.entries()
             .filter_map(|e| {
                 let comment = e.inline_comment()?;
                 let cmt_span = token_span(&comment);
@@ -60,8 +61,9 @@ impl Rule for InlineCommentInValue {
                 );
                 d.fix = Some(Fix::new("move comment to its own line", [edit].into_iter()));
                 Some(d)
-            })
-            .collect()
+            });
+        
+        diags.extend(new_diags);
     }
 }
 

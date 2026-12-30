@@ -19,7 +19,6 @@ export function activate(context: ExtensionContext) {
 	};
 
 	const clientOptions: LanguageClientOptions = {
-		// Указываем, для каких файлов работает линтер
 		documentSelector: [
 			{ scheme: 'file', language: 'dotenv' },
 			{ scheme: 'file', pattern: '**/.env*' }

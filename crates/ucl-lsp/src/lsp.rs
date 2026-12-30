@@ -3,7 +3,7 @@ use ucl_syntax::env::EnvFile;
 use rowan::ast::AstNode;
 use ucl_rules::core::Diag;
 use ucl_rules::rule::{Rule, LintInput, Tree};
-use crate::convert::to_lsp_diagnostic;
+use crate::lsp_diag_sink::LspDiagSink;
 
 pub struct Backend {
     pub client: Client
@@ -48,28 +48,25 @@ impl LanguageServer for Backend {
 
 impl Backend {
     async fn validate_document(&self, uri: Url, text: &str) {
-        let diags = {
-            // TODO: remove unnecessary allocations
-            // need to refactor function check, it should return Iterator
-            let mut diags = Vec::<Diag>::new();
+        let diags = if text.is_empty() {
+            Vec::new()
+        } else {
             let env_rules = ucl_rules::core::env_rules();
             let parsed = ucl_syntax::env::parse_env(text);
             let file = EnvFile::cast(parsed.root).unwrap();
             let input = LintInput { src: text, tree: Tree::Env(&file) };
-            
-            for rule in env_rules {
-                diags.extend(rule.check(&input));
-            }
-            
-            diags
-                .extend(parsed.errors.iter().map(Diag::parse_err));
-            
-            diags
-                .iter()
-                .map(|d| to_lsp_diagnostic(&d, text))
-                .collect::<Vec<_>>()
-        };
 
+            let mut out = Vec::with_capacity(parsed.errors.len());
+            let mut sink = LspDiagSink { out: &mut out, text };
+
+            sink.extend(parsed.errors.iter().map(Diag::parse_err));
+
+            for rule in env_rules {
+                rule.check(&input, &mut sink);
+            }
+
+            out
+        };
 
         self.client.publish_diagnostics(
             uri,
